@@ -51,6 +51,8 @@ class Resources extends Table
         'sm_resource_acl_authorized' => ['name' => 'Acl Authorized', 'type' => 'boolean'],
         'sm_resource_acl_permission' => ['name' => 'Acl Permission', 'type' => 'boolean'],
         'sm_resource_acl_access_settings' => ['name' => 'Acl Access Settings', 'type' => 'boolean'],
+        // clearance level, nullable means public
+        'sm_resource_sm_secclearlevel_id' => ['name' => 'Clearance Level #', 'domain' => 'clearance_level_id', 'null' => true, 'default' => null],
         // menu
         'sm_resource_menu_acl_resource_id' => ['name' => 'Acl Resource #', 'domain' => 'resource_id', 'null' => true], // used by menu resources
         'sm_resource_menu_acl_method_code' => ['name' => 'Acl Action Code', 'domain' => 'code', 'null' => true], // used by menu resources
@@ -95,6 +97,12 @@ class Resources extends Table
             'foreign_model' => '\Numbers\Backend\System\Modules\Model\Resource\Actions',
             'foreign_columns' => ['sm_action_id']
         ],
+        'sm_resource_sm_secclearlevel_id_fk' => [
+            'type' => 'fk',
+            'columns' => ['sm_resource_sm_secclearlevel_id'],
+            'foreign_model' => '\Numbers\Backend\System\Modules\Model\Security\ClearanceLevels',
+            'foreign_columns' => ['sm_secclearlevel_id']
+        ]
     ];
     public $history = false;
     public $audit = false;

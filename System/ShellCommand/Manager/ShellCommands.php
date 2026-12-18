@@ -60,6 +60,9 @@ $result = [
     'hint' => []
 ];
 
+// default template
+Layout::setTemplateSettings('default');
+
 // we need to put command into application
 Application::set('manager.enabled', true);
 Application::set('manager.command.type', $command . '_' . $type);
@@ -75,8 +78,8 @@ try {
     $module_code = strtoupper($subtype);
     switch (strtolower($type)) {
         case 'list':
-            $groupped = (new Array2($commands))->group(['module_code', 'command'])->toArray();
-            foreach ($groupped as $k => $v) {
+            $grouped = (new Array2($commands))->group(['module_code', 'command'])->toArray();
+            foreach ($grouped as $k => $v) {
                 if ($module_code && $module_code != $k) {
                     continue;
                 }

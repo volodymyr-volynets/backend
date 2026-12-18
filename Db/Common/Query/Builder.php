@@ -310,18 +310,21 @@ class Builder
      *
      * @param string $name
      * @param array $columns
-     * @param callable $function
+     * @param callable $callable
+     * @param array $options
+     *      string alias
      * @return Builder
      */
-    public function withRecursive(string $name, array $columns, $function): Builder
+    public function withRecursive(string $name, array $columns, callable|string $callable, array $options = []): Builder
     {
         $this->data['operator'] = 'with_recursive';
         $this->data['with'] = [
             'name' => $name,
             'columns' => $columns,
-            'sql' => $this->subquery($function),
+            'sql' => is_string($callable) ? $callable : $this->subquery($callable),
+            'is_sql_string' => is_string($callable),
         ];
-        $this->from($name, $name);
+        $this->from($name, $options['alias'] ?? $name);
         return $this;
     }
 
@@ -739,12 +742,13 @@ class Builder
      *
      * @param string $operator
      * @param mixed $condition
-     * @param boolean $exists
+     * @param bool|string $exists
      * @param array $options
      * @return Builder
      */
-    public function where(string $operator = 'AND', $condition = '', bool $exists = false, $options = []): Builder
+    public function where(string $operator = 'AND', $condition = '', bool|string $exists = false, $options = []): Builder
     {
+        $exists = !empty($exists);
         // add condition
         if (!empty($options['for_delete'])) {
             end($this->data['where']);

@@ -98,7 +98,7 @@ class Logs extends List2
                 'sm_log_originated_id' => ['order' => 1, 'row_order' => 300, 'label_name' => 'Originated #', 'domain' => 'uuid', 'percent' => 30],
                 'sm_log_inserted_timestamp' => ['order' => 2, 'label_name' => 'Timestamp', 'domain' => 'timestamp_now', 'format' => 'datetime', 'percent' => 20],
                 'sm_log_host' => ['order' => 3, 'label_name' => 'Host', 'domain' => 'host', 'default' => 'CLI', 'percent' => 20, 'custom_renderer' => 'self::renderHost'],
-                'sm_log_request_url' => ['order' => 4, 'label_name' => 'Request URL', 'domain' => 'url', 'percent' => 30],
+                'sm_log_request_url' => ['order' => 4, 'label_name' => 'Request URL', 'domain' => 'url', 'percent' => 30, 'format' => 'string50'],
             ],
             'row4' => [
                 '__columns' => ['order' => 1, 'row_order' => 400, 'label_name' => 'Columns', 'type' => 'text', 'percent' => 100, 'custom_renderer' => 'self::renderColumns'],

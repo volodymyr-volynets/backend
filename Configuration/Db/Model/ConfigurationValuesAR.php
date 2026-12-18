@@ -24,6 +24,7 @@ class ConfigurationValuesAR extends ActiveRecord
      * @var array
      */
     public array $object_table_pk = ['sm_confdbvalue_tenant_id','sm_confdbvalue_section','sm_confdbvalue_key'];
+
     /**
      * Tenant #
      *

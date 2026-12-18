@@ -46,7 +46,7 @@ class Imports
         // open file for reading
         $temp = [];
         if (($handle = fopen($filename, 'r')) !== false) {
-            while (($data = fgetcsv($handle, 0, $delimiter, $enclosure)) !== false) {
+            while (($data = fgetcsv($handle, 0, $delimiter, $enclosure, "\\")) !== false) {
                 $temp[] = $data;
             }
             fclose($handle);

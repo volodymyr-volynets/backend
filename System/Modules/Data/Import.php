@@ -318,6 +318,57 @@ class Import extends \Object\Import
                     '\Numbers\Backend\System\Modules\Model\Module\Dependencies' => []
                 ],
             ]
-        ]
+        ],
+        'clearance_levels' => [
+            'options' => [
+                'pk' => ['sm_secclearlevel_id'],
+                'model' => '\Numbers\Backend\System\Modules\Model\Security\ClearanceLevels',
+                'method' => 'save'
+            ],
+            'data' => [
+                [
+                    'sm_secclearlevel_id' => 0,
+                    'sm_secclearlevel_code' => 'PUBLIC',
+                    'sm_secclearlevel_name' => 'Public',
+                    'sm_secclearlevel_parent_sm_secclearlevel_id' => null,
+                    'sm_secclearlevel_inactive' => 0,
+                ],
+                [
+                    'sm_secclearlevel_id' => 10,
+                    'sm_secclearlevel_code' => 'INTERNAL',
+                    'sm_secclearlevel_name' => 'Internal',
+                    'sm_secclearlevel_parent_sm_secclearlevel_id' => null,
+                    'sm_secclearlevel_inactive' => 0,
+                ],
+                [
+                    'sm_secclearlevel_id' => 20,
+                    'sm_secclearlevel_code' => 'CONFIDENTIAL',
+                    'sm_secclearlevel_name' => 'Confidential',
+                    'sm_secclearlevel_parent_sm_secclearlevel_id' => null,
+                    'sm_secclearlevel_inactive' => 0,
+                ],
+                [
+                    'sm_secclearlevel_id' => 30,
+                    'sm_secclearlevel_code' => 'SECRET',
+                    'sm_secclearlevel_name' => 'Secret',
+                    'sm_secclearlevel_parent_sm_secclearlevel_id' => null,
+                    'sm_secclearlevel_inactive' => 0,
+                ],
+                [
+                    'sm_secclearlevel_id' => 40,
+                    'sm_secclearlevel_code' => 'TOP_SECRET',
+                    'sm_secclearlevel_name' => 'Top Secret',
+                    'sm_secclearlevel_parent_sm_secclearlevel_id' => null,
+                    'sm_secclearlevel_inactive' => 0,
+                ],
+                [
+                    'sm_secclearlevel_id' => 50,
+                    'sm_secclearlevel_code' => 'RESTRICTED',
+                    'sm_secclearlevel_name' => 'Restricted',
+                    'sm_secclearlevel_parent_sm_secclearlevel_id' => null,
+                    'sm_secclearlevel_inactive' => 0,
+                ],
+            ]
+        ],
     ];
 }

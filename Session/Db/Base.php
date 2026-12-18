@@ -17,7 +17,7 @@ use Numbers\Backend\Session\Db\Model\Sessions;
 use Object\ACL\Resources;
 use Object\Content\Types;
 
-class Base implements \SessionHandlerInterface
+class Base implements \SessionHandlerInterface, \SessionIdInterface
 {
     /**
      * Initialize session
@@ -48,6 +48,59 @@ class Base implements \SessionHandlerInterface
     public function close(): bool
     {
         return true;
+    }
+
+    /**
+     * Create session id
+     *
+     * Required by SessionHandlerInterface as of PHP 9.0. Generates an id
+     * matching PHP defaults (32 chars, 4 bits per character = hex).
+     * Note: session_create_id() is not used here because it calls back into
+     * this handler when a session is active (e.g. session_regenerate_id()).
+     *
+     * @return string
+     */
+    public function create_sid(): string
+    {
+        return bin2hex(random_bytes(16));
+    }
+
+    /**
+     * Validate session id
+     *
+     * Required by SessionHandlerInterface as of PHP 9.0. Returns true if a
+     * non-expired session with this id exists. Called by PHP only when
+     * session.use_strict_mode is enabled.
+     *
+     * @param string $id
+     * @return boolean
+     */
+    public function validateId(string $id): bool
+    {
+        $result = Sessions::queryBuilderStatic(['skip_tenant' => true, 'skip_acl' => true])
+            ->select()
+            ->columns(['sm_session_id'])
+            ->where('AND', ['sm_session_id', '=', $id])
+            ->where('AND', ['sm_session_expires', '>=', \Format::now('timestamp')])
+            ->limit(1)
+            ->query();
+        return !empty($result['rows'][0]);
+    }
+
+    /**
+     * Update timestamp
+     *
+     * Required by SessionHandlerInterface as of PHP 9.0. Called instead of
+     * write() when session data is unchanged (session.lazy_write). Delegates
+     * to write() so expiry, counters and IP tracking behave as before.
+     *
+     * @param string $id
+     * @param string $data
+     * @return boolean
+     */
+    public function updateTimestamp(string $id, string $data): bool
+    {
+        return $this->write($id, $data);
     }
 
     /**

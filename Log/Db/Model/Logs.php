@@ -81,7 +81,7 @@ class Logs extends Table
     public $periods = [
         'type' => YEAR,
         'year_start' => 2024,
-        'year_end' => 2030,
+        'year_end' => 2035,
         'class' => 'LogsGeneratedYear[year]',
     ];
 

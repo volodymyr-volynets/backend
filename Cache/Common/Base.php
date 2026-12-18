@@ -94,6 +94,16 @@ abstract class Base
     abstract public function gc(int $mode = 1, array $tags = []): array;
 
     /**
+     * Garbage collector all tenants
+     *
+     * @param int $mode
+     * @param array $tags
+     * @param array $options
+     * @return void
+     */
+    abstract public static function gcAllTenants(int $mode = 1, array $tags = [], array $options = []): array;
+
+    /**
      * Convert data for storage
      *
      * @param string $method

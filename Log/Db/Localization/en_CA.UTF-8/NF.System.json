@@ -8,5 +8,6 @@
     "SMLogs": "S/M Logs",
     "SMLogsDatabase": "S/M Logs (Database)",
     "SystemManagement": "System Management",
-    "UseThisCommandToTruncate30DaysOldLogsFromDatabase": "Use this command to truncate 30 days old logs from database."
+    "UseThisCommandToTruncate30DaysOldLogsFromDatabase": "Use this command to truncate 30 days old logs from database.",
+    "UseThisCommandToTruncate30DaysOldLogsFromDatabaseDot": "Use this command to truncate 30 days old logs from database."
 }
