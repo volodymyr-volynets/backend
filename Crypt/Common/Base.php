@@ -344,7 +344,7 @@ abstract class Base
         $parts = explode('-', $token_parts[0]);
         if (is_array($parts) && count($parts) == 6) {
             $result = [
-                'tenant_id' => (int) $parts[0],
+                'tenant_id' => (int) hexdec($parts[0]),
                 'ip' => long2ip(hexdec($parts[1])),
                 'unixtime' => hexdec($parts[2]),
                 'micro' => hexdec($parts[3]) / 65536,

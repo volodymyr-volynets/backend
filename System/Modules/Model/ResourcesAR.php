@@ -434,6 +434,23 @@ class ResourcesAR extends ActiveRecord
     }
 
     /**
+     * Clearance Level #
+     *
+     *
+     *
+     * {domain{clearance_level_id}}
+     *
+     * @var int|null Domain: clearance_level_id Type: smallint
+     */
+    public int|null $sm_resource_sm_secclearlevel_id = null {
+        get => $this->sm_resource_sm_secclearlevel_id;
+        set {
+            $this->setFullPkAndFilledColumn('sm_resource_sm_secclearlevel_id', $value);
+            $this->sm_resource_sm_secclearlevel_id = $value;
+        }
+    }
+
+    /**
      * Acl Resource #
      *
      *

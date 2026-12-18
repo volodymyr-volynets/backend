@@ -109,8 +109,12 @@ class Base extends \Numbers\Backend\Cache\Common\Base
             $cookie_data = $this->storageConvert('get', $cookie_data);
             // remove cookie files if expired
             if ($cookie_data['expire'] < time()) {
-                File::delete($cookie_name);
-                File::delete($cookie_data['file']);
+                if (file_exists($cookie_name)) {
+                    File::delete($cookie_name);
+                }
+                if (file_exists($cookie_data['file'])) {
+                    File::delete($cookie_data['file']);
+                }
                 break;
             }
             // load cache file
@@ -266,5 +270,30 @@ class Base extends \Numbers\Backend\Cache\Common\Base
             'operation' => 'GC',
         ]);
         return $result;
+    }
+
+    /**
+     * Garbage collector
+     *
+     * @param int $mode
+     *		1 - old
+     *		2 - all
+     *		3 - tag
+     * @param array $tags
+     * @return array
+     */
+    public static function gcAllTenants(int $mode = 1, array $tags = [], array $options = []): array
+    {
+        $cache_dirs = File::iterate($options['dir'], [
+            'only_directory' => true
+        ]);
+        foreach ($cache_dirs as $v) {
+            File::delete($v, ['recursive' => true]);
+        }
+        return [
+            'success' => true,
+            'error' => [],
+            'tenants' => $cache_dirs,
+        ];
     }
 }

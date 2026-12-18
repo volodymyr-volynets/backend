@@ -32,6 +32,10 @@ class Check extends Controller
             'expired' => false,
             'expires_in' => 0
         ];
+        // session name for container is with hash
+        if (!empty(getenv('NF_IS_CONTAINER'))) {
+            session_name('PHPSESSID_' . getenv('NF_IS_CONTAINER'));
+        }
         if (!empty($input['token']) && !empty($input[session_name()])) {
             $crypt = new \Crypt();
             $token_data = $crypt->tokenValidate($input['token'], ['skip_time_validation' => true]);

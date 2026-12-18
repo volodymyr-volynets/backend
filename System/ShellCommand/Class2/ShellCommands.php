@@ -16,6 +16,7 @@ use Numbers\Backend\System\ShellCommand\Model\ShellCommand\RunsAR;
 use Numbers\Backend\System\ShellCommand\Class2\ShellCommand\Statuses;
 use Object\Error\ResultException;
 use Object\Data\Common;
+use Numbers\Tenants\Tenants\Model\Tenants;
 
 class ShellCommands
 {
@@ -88,8 +89,32 @@ class ShellCommands
         foreach ($this->values as $k => $v) {
             if (str_ends_with($k, 'tenant_id')) {
                 $tenant = $k;
+                break;
             }
         }
+        // if tenant is in different db
+        if (!empty($this->columns[$tenant]['force_db_reload'])) {
+            $tenant_record = Tenants::getSingleStatic([
+                'where' => [
+                    'tm_tenant_id' => $this->values[$tenant],
+                ]
+            ]);
+            if (empty($tenant_record)) {
+                throw new \Exception('Tenant not found!');
+            }
+            if ($tenant_record['tm_tenant_tm_database_code'] != \Application::get('application.structure.settings.db.default.dbname')) {
+                // disconnect
+                $db = new \Db('default');
+                $db->close();
+                \Factory::set(['db', 'default'], []);
+                $db_settings = \Application::get('db.default');
+                $db_settings['servers'][1]['dbname'] = $tenant_record['tm_tenant_tm_database_code'];
+                // reconnect to proper db
+                \Application::set('application.structure.settings.db.default.dbname', $tenant_record['tm_tenant_tm_database_code']);
+                $db_result = \Db::connectToServers('default', $db_settings);
+            }
+        }
+        // set override
         if ($tenant !== false) {
             \Tenant::setOverrideTenantId($this->values[$tenant]);
         }
@@ -138,6 +163,7 @@ class ShellCommands
                 'sm_shellcomrun_percent_complete' => 100,
                 'sm_shellcomrun_status_id' => $status->value,
                 'sm_shellcomrun_shell_output' => Cmd::$output,
+                //'sm_shellcomrun_user_id' => 0,
             ])->merge();
             Cmd::$output = '';
             if (!$result['success']) {

@@ -45,7 +45,7 @@ class Notifications extends Import
                 [
                     'sm_notification_code' => 'SM::EMAIL_LOG_DELIVER_MAIL_LOGS',
                     'sm_notification_name' => 'U/M Email Log Deliver Logs',
-                    'sm_notification_subject' => 'New Logs [count_notifications], [count_errors]',
+                    'sm_notification_subject' => '[tenant_name] - New Logs [count_notifications], [count_errors]',
                     'sm_notification_body' => '',
                     'sm_notification_important' => 1,
                     'sm_notification_email_model_code' => '\Numbers\Backend\Log\Mail\Email\LogMailDeliverLogs',

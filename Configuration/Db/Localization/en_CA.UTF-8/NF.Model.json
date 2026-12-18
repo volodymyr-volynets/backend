@@ -1,4 +1,5 @@
 {
+    "FormatColonColongetDatePlaceholder": "Format::getDatePlaceholder",
     "Inactive": "Inactive",
     "InsertedDatetime": "Inserted Datetime",
     "InsertedUserID": "Inserted User #",
@@ -8,5 +9,7 @@
     "TenantID": "Tenant #",
     "UpdatedDatetime": "Updated Datetime",
     "UpdatedUserID": "Updated User #",
-    "Value": "Value"
+    "User": "User",
+    "Value": "Value",
+    "YesNo": "Yes / No"
 }

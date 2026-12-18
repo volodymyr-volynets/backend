@@ -71,7 +71,7 @@ class Base extends \Numbers\Backend\Db\Common\Base implements \Numbers\Backend\D
         ];
         // we could pass an array or connection string right a way
         if (is_array($options)) {
-            $str = 'host=' . $options['host'] . ' port=' . $options['port'] . ' dbname=' . $options['dbname'] . ' user=' . $options['username'] . ' password=' . $options['password'] . ' sslmode=disable';
+            $str = $this->buildConnectionString($options, $options['host']);
         } else {
             $str = $options;
         }
@@ -102,6 +102,57 @@ class Base extends \Numbers\Backend\Db\Common\Base implements \Numbers\Backend\D
             $result['errno'] = 1;
         }
         return $result;
+    }
+
+    /**
+     * Build libpq connection string
+     *
+     * @param array $options
+     * @param string $host
+     * @param string $extra
+     * @return string
+     */
+    private function buildConnectionString(array $options, string $host, string $extra = ''): string
+    {
+        return 'host=' . $host . ' port=' . $options['port'] . ' dbname=' . $options['dbname'] . ' user=' . $options['username'] . ' password=' . $options['password'] . ' sslmode=' . ($options['sslmode'] ?? 'prefer') . $extra;
+    }
+
+    /**
+     * Connection string used by dblink (the database server connecting to itself)
+     *
+     * Server option "dblink_host":
+     *   - not set or "auto": use the IP address of the server as seen on the
+     *     current connection (inet_server_addr()), i.e. the private VPC address
+     *     when the app runs inside the VPC. Falls back to "host" for socket connections.
+     *   - any other value: used as is.
+     * Server option "dblink_connect_timeout" (seconds, default 10).
+     *
+     * @return string
+     */
+    public function dblinkConnectionString(): string
+    {
+        if (isset($this->options['connection']['dblink_string'])) {
+            return $this->options['connection']['dblink_string'];
+        }
+        $options = $this->options['connection'];
+        // connection was made from a raw string, nothing to rebuild
+        if (!isset($options['host'])) {
+            return $options['string'];
+        }
+        $host = $options['dblink_host'] ?? 'auto';
+        if ($host === 'auto' || $host === '') {
+            $host = $options['host'];
+            $detected = @pg_query($this->db_resource, 'SELECT host(inet_server_addr())');
+            if ($detected !== false) {
+                $ip = pg_fetch_result($detected, 0, 0);
+                if (!empty($ip)) {
+                    $host = $ip;
+                }
+            }
+        }
+        $extra = ' connect_timeout=' . (int) ($options['dblink_connect_timeout'] ?? 60);
+        $this->options['connection']['dblink_string'] = $this->buildConnectionString($options, $host, $extra);
+        return $this->options['connection']['dblink_string'];
     }
 
     /**
@@ -1130,11 +1181,20 @@ TTT;
                         $dblink_columns[] = $k . ' ' . $v;
                     }
                     $db_object = new \Db($this->db_link);
-                    $sql = 'SELECT * FROM extensions.dblink(\'' . $db_object->object->options['connection']['string'] . ' options=-csearch_path=' . $db_object->object->options['connection']['search_path'] . '\',';
+                    $sql = 'SELECT * FROM extensions.dblink(\'' . $db_object->object->dblinkConnectionString() . ' options=-csearch_path=' . $db_object->object->options['connection']['search_path'] . '\',';
                     $sql .= '\'' . $db_object->escape($inner_sql) . '\') AS dblink_as_a(' . implode(', ', $dblink_columns) . ');';
                 }
                 break;
             case 'with_recursive':
+                // if we use SQL2 parsing
+                if (!empty($object->data['with']['is_sql_string'])) {
+                    $sql .= $object->data['with']['sql'];
+                    $object2 = clone $object;
+                    $object2->data['operator'] = 'select';
+                    $temp = $this->queryBuilderRender($object2);
+                    $sql .= "\n" . $temp['sql'];
+                    break;
+                }
                 $columns = implode(', ', $object->data['with']['columns']);
                 $sql .= "WITH RECURSIVE {$object->data['with']['name']}({$columns}) AS (\n{$object->data['with']['sql']}\n)";
                 $object2 = clone $object;

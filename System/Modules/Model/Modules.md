@@ -24,3 +24,5 @@ T9 - T/9 Templates (T/9)
 TM - T/M Tenants (T/M)
 TS - T/S Task Scheduler (T/S)
 UM - U/M User Management (U/M)
+2B/B2 - 2/B Budgets
+P5 - P/5 Plaid

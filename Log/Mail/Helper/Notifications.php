@@ -50,6 +50,7 @@ class Notifications
             ],
             'replace' => [
                 'subject' => [
+                    '[tenant_name]' => \Application::get('application.structure.settings.tenant.name') ?? 'System',
                     '[count_notifications]' => $pivot->count(),
                     '[count_errors]' => $errors->count(),
                 ],

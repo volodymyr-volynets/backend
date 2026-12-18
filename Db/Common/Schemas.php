@@ -173,8 +173,11 @@ class Schemas
                 $dep['data']['model_processed']["\Overrides\Imports\\$v"] = '\Object\Import';
             }
             // run 2
+            $index = 0.00;
             foreach ($dep['data']['model_processed'] as $k => $v) {
                 $k2 = str_replace('.', '_', $k);
+                $temp_exploded = explode(';', $v);
+                $v = $temp_exploded[0];
                 if ($v == '\Object\Table') {
                     $model = \Factory::model($k2, false, [$options]);
                     // todo: disable non default db links
@@ -280,13 +283,19 @@ class Schemas
                         array_merge3($result['error'], $temp_result['error']);
                     }
                 } elseif ($v == '\Object\Import') {
-                    $result['data']['\Object\Import'][$k2] = $k2;
+                    $index_new = !empty($temp_exploded[1]) ? floatval($temp_exploded[1]) : $index;
+                    $result['data']['\Object\Import'][$k2] = $index_new;
+                    $index += 0.001;
                 } elseif ($v == '\Object\Data') {
                     // nothing
                 } else {
                     throw new \Exception('Unknown type: ' . $v);
                 }
             }
+            // sort
+            asort($result['data']['\Object\Import']);
+            $temp_keys = array_keys($result['data']['\Object\Import']);
+            $result['data']['\Object\Import'] = array_combine($temp_keys, $temp_keys);
             // if we have erros
             if (!empty($result['error'])) {
                 break;
@@ -429,6 +438,13 @@ class Schemas
                         $temp = '          * ' . $k3 . ' - ' . $v3['type'];
                         $result['hint'][] = $temp;
                         $result['legend'][$k0][] = $temp;
+                        if ($v3['type'] == 'table_new') {
+                            foreach ($v3['data']['columns'] as $k4 => $v4) {
+                                $temp = '             ' . $k4 . ' ' . $v4['domain'] . ' ' . $v4['type'] . (!empty($v4['null']) ? ' null ' : '') . (array_key_exists('default', $v4) ? ' [default: ' . var_export($v4['default'], true) . ']' : '');
+                                $result['hint'][] = $temp;
+                                $result['legend'][$k0][] = $temp;
+                            }
+                        }
                     }
                 }
             }
